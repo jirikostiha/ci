@@ -136,7 +136,7 @@ A consumer of the owner's GitHub Packages NuGet feed keeps no credentials in its
 </packageSourceCredentials>
 ```
 
-`dotnet-build.yml`, `lint-code.yml` and `code-analysis.yml` set both variables
+`dotnet-build.yml`, `lint-code.yml`, `code-analysis.yml` and `godot-export.yml` set both variables
 from the optional `NUGET_GH_TOKEN` secret. The caller passes it:
 
 ```yaml

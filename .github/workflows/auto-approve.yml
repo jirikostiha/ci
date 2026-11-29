@@ -13,7 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
-    if: contains(inputs.actors, github.actor)
+    # Whole-name match, as auto-merge.yml does: a bare contains() also matches any substring, e.g. "bot".
+    if: contains(format(',{0},', inputs.actors), format(',{0},', github.actor))
 
     steps:
       - name: Approve

@@ -107,7 +107,6 @@ jobs:
           auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
           echo "::add-mask::$auth"
           git -c http.extraheader="AUTHORIZATION: basic $auth" push --set-upstream origin "$BRANCH"
-          echo "pushed=true" >> "$GITHUB_OUTPUT"
           # A rework run updates the open pull request by the push above.
           if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')" ]; then
             base=$(gh repo view --json defaultBranchRef --jq .defaultBranchRef.name)
@@ -115,6 +114,8 @@ jobs:
             body=$(printf 'Closes #%s\n\nImplemented by the agent, run: %s' "$ISSUE" "$RUN_URL")
             gh pr create --base "$base" --head "$BRANCH" --title "$title" --body "$body"
           fi
+          # Set last: a push without a pull request must park the card, not leave it In Progress.
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
 
       - name: Move to In Review
         if: steps.pr.outputs.pushed == 'true'
@@ -127,7 +128,7 @@ jobs:
           issue: ${{ inputs.issue }}
           status: In Review
 
-      # Nothing pushed (no commit or a failed run): park the card, so the poll does not pick it up again,
+      # No pull request (no commit, a failed push or a failed pull request): park the card, so the poll does not pick it up again,
       # and say why on the issue.
       - name: Move to Backlog
         if: (failure() || steps.pr.outputs.pushed == 'false') && steps.pr.outputs.pushed != 'true'
@@ -147,4 +148,4 @@ jobs:
           ISSUE: ${{ inputs.issue }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          gh issue comment "$ISSUE" --body "The agent run ended without changes; the card is back in Backlog. Run: $RUN_URL"
+          gh issue comment "$ISSUE" --body "The agent run ended without a pull request; the card is back in Backlog. Run: $RUN_URL"

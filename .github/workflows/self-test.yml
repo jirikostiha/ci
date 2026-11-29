@@ -1,4 +1,4 @@
-name: Self test # lint the reusable workflows and the composite action
+name: Self test # lint the reusable workflows and the composite actions, run the script tests
 
 on:
   workflow_dispatch:
@@ -6,9 +6,13 @@ on:
     branches: [main]
     paths:
       - ".github/**"
+      - "cmd/**"
+      - "templates/**"
   pull_request:
     paths:
       - ".github/**"
+      - "cmd/**"
+      - "templates/**"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -28,3 +32,17 @@ jobs:
         uses: raven-actions/actionlint@v2
         with:
           fail-on-error: true
+
+  test-scripts:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # The runner image ships Pester 5, which the tests require.
+      - name: Pester
+        shell: pwsh
+        run: Invoke-Pester -Path cmd -CI -Output Minimal

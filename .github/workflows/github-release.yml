@@ -149,6 +149,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
           KEEP: ${{ inputs.keep-latest }}
         run: |
+          # The default shell has no pipefail: a failing `gh release list` would end the pipe below with status 0.
+          set -o pipefail
           [ "$KEEP" -ge 0 ] || { echo "::error::keep-latest must be 0 or more, got '$KEEP'."; exit 1; }
           gh release list --exclude-drafts --limit 1000 --json tagName,publishedAt \
             --jq "group_by(.tagName | $IS_PRERELEASE)[] | sort_by(.publishedAt) | reverse | .[$KEEP:][] | .tagName" \

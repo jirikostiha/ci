@@ -40,8 +40,20 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
 
+      # The edit describes the checked-out ref, not the ref that triggered the run.
+      - name: Resolve version
+        id: version
+        env:
+          REF: ${{ inputs.ref || github.ref_name }}
+        run: |
+          echo "version=${REF#v}" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
       - name: Push to Asset Library
         uses: deep-entertainment/godot-asset-lib-action@v0.6.0
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          DOWNLOAD_COMMIT: ${{ steps.version.outputs.commit }}
         with:
           username: ${{ inputs.username }}
           password: ${{ secrets.password }}

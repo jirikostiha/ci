@@ -20,7 +20,7 @@ on:
         type: boolean
         default: false
       ref:
-        description: "Git ref of the caller repo to check out (defaults to the triggering ref)"
+        description: "Git ref of the caller repo to publish (defaults to the triggering ref)"
         type: string
         default: ""
     secrets:
@@ -38,16 +38,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.ref }}
+          fetch-depth: 0 # resolve inputs.ref, which may be an older tag
 
-      # The edit describes the checked-out ref, not the ref that triggered the run.
+      # The template comes from the triggering ref, so an older tag is published with the current
+      # template; the edit itself describes inputs.ref.
       - name: Resolve version
         id: version
         env:
           REF: ${{ inputs.ref || github.ref_name }}
         run: |
           echo "version=${REF#v}" >> "$GITHUB_OUTPUT"
-          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse "$REF^{commit}")" >> "$GITHUB_OUTPUT"
 
       - name: Push to Asset Library
         uses: deep-entertainment/godot-asset-lib-action@v0.6.0

@@ -16,9 +16,9 @@ on:
         type: string
         default: ".github/asset-template.json.hb"
       approve-directly:
-        description: "Approve the edit immediately (requires asset owner rights)"
+        description: "Approve the edit immediately (requires Asset Library moderator rights)"
         type: boolean
-        default: true
+        default: false
       ref:
         description: "Git ref of the caller repo to check out (defaults to the triggering ref)"
         type: string

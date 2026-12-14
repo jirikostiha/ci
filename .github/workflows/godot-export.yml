@@ -77,6 +77,8 @@ jobs:
           if (-not $csproj) { throw "No .csproj in '$env:PROJECT_DIR'." }
           $version = [regex]::Match((Get-Content -LiteralPath $csproj.FullName -Raw), 'Godot\.NET\.Sdk/([0-9][0-9A-Za-z.]*)').Groups[1].Value
           if (-not $version) { throw "No Godot.NET.Sdk version in $($csproj.Name)." }
+          # Godot names a release without its zero patch part: Sdk 4.8.0 is 4.8-stable
+          $version = $version -replace '^(\d+\.\d+)\.0$', '$1'
           $base = "https://github.com/godotengine/godot-builds/releases/download/$version-stable"
           $editor = "Godot_v$version-stable_mono_win64"
           $tools = Join-Path $env:RUNNER_TEMP godot
